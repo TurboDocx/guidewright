@@ -1,0 +1,16 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Capture — screenshot-driven docs",
+      "description": "Drive a live web app's UI with Chrome DevTools MCP, capture step-by-step screenshots with accurate red boxes on the exact element each step tells the user to click, and author or refresh the how-to / user guide. Docusaurus-friendly; turns a feature or PR into an annotated walkthrough.",
+      "skills": ["guidewright-capture"]
+    },
+    {
+      "title": "Review — docs UX critique",
+      "description": "Review a documentation page by walking the path it describes in the live product, then return prioritized, expert feedback on clarity, intuitiveness, and accuracy. Catches stale screenshots, renamed buttons, missing steps, and dead ends a read-only review misses.",
+      "skills": ["guidewright-review"]
+    }
+  ]
+}
