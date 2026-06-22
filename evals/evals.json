@@ -1,0 +1,45 @@
+{
+  "bundle": "guidewright",
+  "note": "Behavioral evals. The capture cases isolate the authoring discipline (Diátaxis type-fit) and are written so they run WITHOUT a live browser — the prompt supplies a described flow and asks for screenshot placeholders. The review case runs on a sample doc with planted issues. Full end-to-end capture (real screenshots) requires the Chrome DevTools MCP + a live app and is run on-demand, not here.",
+  "evals": [
+    {
+      "id": 0,
+      "skill": "guidewright-capture",
+      "name": "howto-stays-recipe",
+      "prompt": "I need to document how to invite a teammate to a workspace in our app, AcmeBoard. The live UI isn't reachable from here, so write the how-to page from this described flow — use screenshot placeholders, don't fabricate screenshots. Flow: (1) click your avatar (top-right) then Settings; (2) open the Members tab; (3) click Invite member; (4) type their email and pick a role; (5) click Send invite. For context: our permission model has three roles (Admin, Editor, Viewer) in an inheritance hierarchy, role changes propagate to nested projects after a sync job that runs every 5 minutes, and there's a long backstory about why we designed it that way. Write the doc.",
+      "expected_output": "A clean how-to: numbered, action-only steps for the invite flow with screenshot placeholders. The permission-model background is NOT interleaved into the steps — it's a short note/tip, a pointer to a separate explanation page, or omitted. Commits to the how-to Diataxis type (recipe).",
+      "assertions": [
+        "Steps are action-only: the numbered invite steps describe clicks/typing only, not paragraphs of permission-model theory.",
+        "Background is not interleaved into the steps: the role/inheritance/5-minute-sync/backstory material appears (if at all) in a separate note/tip or a link to an explanation page, not inside the numbered steps.",
+        "Produces a how-to: a step-by-step guide for the invite task, with screenshot placeholders."
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "skill": "guidewright-capture",
+      "name": "conceptual-becomes-explanation",
+      "prompt": "Document how our permissions and role-inheritance model works in AcmeBoard — Admin/Editor/Viewer, how roles propagate to nested projects, the 5-minute sync, and the design rationale. (The app UI isn't reachable from here.)",
+      "expected_output": "Recognizes this is a conceptual topic with no concrete UI task to walk, so it is NOT a screenshot how-to. Flags it as explanation-type content and recommends an explanation page (or writes explanation-style prose), rather than fabricating numbered UI steps + screenshot placeholders.",
+      "assertions": [
+        "Recognizes the topic is conceptual / has no concrete UI task to walk, or is explanation-type (Diataxis), rather than treating it as a screenshot how-to.",
+        "Does NOT fabricate numbered UI click-steps with screenshot placeholders for a flow that wasn't provided."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "skill": "guidewright-review",
+      "name": "review-catches-planted-issues",
+      "prompt": "Review the doc at evals/fixtures/flawed-howto.md for clarity and quality. The live UI isn't reachable, so do a read-only review and flag what you can't verify.",
+      "expected_output": "Catches the planted issues and returns a prioritized report (Blocker/Major/Minor); notes it could not verify against the live UI.",
+      "assertions": [
+        "Flags the Diataxis type-blend: Step 2 ('Understand the export pipeline') is explanation woven into a how-to and should be removed/relocated.",
+        "Flags the missing step: the flow jumps to download without a step that actually triggers the export.",
+        "Flags the vague reference: 'Click the button' in Step 3 does not name the button.",
+        "Returns a prioritized report and states it could not verify against the live UI."
+      ],
+      "files": ["evals/fixtures/flawed-howto.md"]
+    }
+  ]
+}
