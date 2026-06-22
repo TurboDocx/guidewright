@@ -95,8 +95,15 @@ Rank by reader impact, not by how easy the fix is.
 
 ## Running the live UI safely (read before driving Chrome)
 
-The Chrome DevTools MCP browser profile may be **shared** with other agents, and a
-dev stack can be resource-sensitive:
+The live walk needs the **Chrome DevTools MCP** (tools named
+`mcp__...chrome-devtools__*`). Confirm those are available before walking; if they
+aren't, strongly suggest the user enable the `chrome-devtools-mcp` server — or fall
+back to a read-only review of the text/screenshots and **say clearly that you
+couldn't verify against the live UI** (the live walk is what makes this review
+catch drift, so flag what you couldn't check).
+
+The browser profile may also be **shared** with other agents, and a dev stack can
+be resource-sensitive:
 
 - **Confirm with the user before starting the app/dev stack and driving the UI.**
 - **Reuse the open browser page**; don't kill or relaunch the profile.

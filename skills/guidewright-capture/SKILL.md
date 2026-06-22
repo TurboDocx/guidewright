@@ -24,7 +24,7 @@ This skill is product-agnostic: it documents whatever app you point it at, into
 whatever docs site you keep. It assumes a Docusaurus-style docs repo by default;
 adapt the paths and conventions to your own setup.
 
-## Two principles that override everything else
+## Three principles that override everything else
 
 1. **Document the path a real user actually takes.** Features usually have more
    than one way in (a toolbar button, a right-click menu, a keyboard shortcut, a
@@ -40,6 +40,22 @@ adapt the paths and conventions to your own setup.
    '...' button on the right of the row"), spell out every click, and don't
    assume the reader knows jargon. Short sentences, plain words, one action per
    step. Entry-level clarity is the default, not an afterthought.
+
+3. **Commit to one Diátaxis type — you're writing a how-to.** What this skill
+   produces is a **how-to guide**: a recipe that gets the reader through one real
+   task, action by action. In the Diátaxis framework (tutorial / how-to /
+   reference / explanation), a how-to stays a recipe — it does not teach theory or
+   exhaustively catalog options. The most common way these pages rot is **blending
+   types**: an explanation creeps into the steps ("here's how our permissions model
+   works…"), or the page tries to document every field. Keep the steps pure; push
+   the *why*, background, and concepts into a short `:::note`/`:::tip` or a linked
+   **explanation** page, and push exhaustive option lists into **reference**. One
+   sanity check up front: if the thing you're asked to document has **no concrete
+   UI task to walk** (it's conceptual — "how X works," "why use Y"), it isn't a
+   screenshot how-to at all; say so and suggest an explanation page instead of
+   forcing steps and screenshots. (This is the same type-fit the companion
+   `guidewright-review` skill checks for — getting it right while authoring means
+   there's nothing for review to send back.)
 
 ## What this skill decides for you
 
@@ -117,8 +133,18 @@ matter regardless of stack:
 
 ## Running the live UI safely (read before driving Chrome)
 
-The Chrome DevTools MCP browser profile may be **shared** with other agents, and a
-dev stack can be resource-sensitive. Respect these:
+**This skill requires the Chrome DevTools MCP** — it's how you take snapshots,
+inject the red-box overlay, and capture screenshots. Before you start walking,
+confirm those tools are actually available (they're named
+`mcp__...chrome-devtools__*` — e.g. `take_snapshot`, `evaluate_script`,
+`take_screenshot`, `click`). If you don't see them, **stop and strongly recommend
+the user install/enable it** before continuing (the `chrome-devtools-mcp` server)
+rather than trying to fake screenshots or hand-draw boxes — the whole value here is
+accurate, real screenshots, and that only works through this MCP. Don't proceed
+without it.
+
+The browser profile may also be **shared** with other agents, and a dev stack can
+be resource-sensitive. Respect these:
 
 - **Confirm with the user before starting the app/dev stack and driving the UI.**
   Start it for the walk, then tear it down; don't spin it up speculatively.
@@ -131,6 +157,8 @@ dev stack can be resource-sensitive. Respect these:
 
 ## Workflow checklist
 
+0. Confirm the **Chrome DevTools MCP** tools are available; if not, stop and
+   recommend the user enable the `chrome-devtools-mcp` server.
 1. Determine the flow from the PR/diff/feature; decide new-page vs refresh
    (search the docs content directory).
 2. If refreshing, read the existing page for the canonical steps.
