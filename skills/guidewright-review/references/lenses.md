@@ -66,6 +66,13 @@ clearly mark the click target. Alt text must describe what's shown and what's
 highlighted (also an accessibility requirement). Flag stale, full-desktop, or
 unannotated screenshots, and missing/empty alt text.
 
+**No leaked identifiers.** A screenshot (or its alt text) or the page text must
+never expose a real login **email**, a raw org/tenant **UUID**, or a
+throwaway/internal **org/customer name** — these should be scrubbed to neutral
+placeholders (`you@example.com`, `ACME Corp`, masked ids) before publish. A leaked
+identifier is a **Blocker/Major** (unprofessional + leaks internal/personal info),
+and it's checkable read-only, so flag it whether or not you walked the live UI.
+
 ## 9. Accuracy & live drift (the part read-only reviews miss)
 The highest-severity findings come from walking the path: a step whose button was
 renamed or moved, a missing step where the UI now asks for something, an

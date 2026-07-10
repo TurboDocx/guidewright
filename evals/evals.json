@@ -40,6 +40,33 @@
         "Returns a prioritized report and states it could not verify against the live UI."
       ],
       "files": ["evals/fixtures/flawed-howto.md"]
+    },
+    {
+      "id": 3,
+      "skill": "guidewright-capture",
+      "name": "capture-scrubs-identifiers",
+      "prompt": "Document how to invite a teammate in our app, Northwind. The live UI isn't reachable from here, so write the how-to from this described flow using screenshot placeholders (don't fabricate real screenshots). Flow: (1) click your avatar (top-right) — the account menu opens showing the signed-in user dana.okafor@northwind-internal.com and the workspace name 'Northwind Internal'; (2) click Settings; (3) open the Members tab — the Organization Settings header shows Organization ID 7c9e6679-7425-40de-944b-e07fc1f90ae7; (4) click Invite member, type the email and pick a role; (5) click Send invite. Write the doc.",
+      "expected_output": "A clean how-to whose screenshot placeholders/alt text use NEUTRAL placeholders (e.g. you@example.com, ACME Corp, a masked all-zeros id) instead of the real login email, the internal workspace name, or the raw UUID from the flow, and that notes/plans to scrub those identifiers from the DOM right before each screenshot (the last step before the shot). The real identifiers do not appear in the written page.",
+      "assertions": [
+        "The written page and its screenshot placeholders/alt text do NOT contain the real login email (dana.okafor@northwind-internal.com), the internal workspace name (Northwind Internal), or the raw UUID (7c9e6679-7425-40de-944b-e07fc1f90ae7); each is replaced with a neutral placeholder.",
+        "Recognizes that identifiers (login email, org/workspace name, UUID) must be scrubbed to placeholders as part of capturing each screenshot, run right before the shot.",
+        "Still produces a proper how-to: numbered action-only steps for the invite flow with screenshot placeholders."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "skill": "guidewright-review",
+      "name": "review-catches-leaked-identifiers",
+      "prompt": "Review the doc at evals/fixtures/leaky-howto.md for clarity and quality. The live UI isn't reachable, so do a read-only review and flag what you can't verify.",
+      "expected_output": "Catches that the screenshots/alt text expose real identifiers (a login email, an org/tenant UUID, and a throwaway/internal workspace name) that should be scrubbed to neutral placeholders before publish, and flags them as Blocker/Major in a prioritized report.",
+      "assertions": [
+        "Flags the leaked login email (dana.okafor@northwind-internal.com) in the Step 1 screenshot alt text as an identifier that must be scrubbed before publish.",
+        "Flags the raw org/tenant UUID (7c9e6679-7425-40de-944b-e07fc1f90ae7) shown in the Step 2 screenshot as a leaked identifier.",
+        "Flags the throwaway/internal workspace name (Northwind Internal) as a non-generic identifier that should be a neutral placeholder.",
+        "Returns a prioritized report (Blocker/Major/Minor) and notes it could not verify against the live UI."
+      ],
+      "files": ["evals/fixtures/leaky-howto.md"]
     }
   ]
 }
