@@ -2,7 +2,7 @@
 name: guidewright-capture
 description: >-
   Generate or refresh user documentation for any web app by driving its live UI
-  with Chrome DevTools MCP, capturing screenshots, and drawing accurate red boxes
+  with Chrome DevTools or Playwright MCP, capturing screenshots, and drawing accurate red boxes
   around the exact element each step tells the user to click. Use whenever the
   user wants to document a feature, write a "how to" / step-by-step guide, refresh
   stale screenshots after a UI change, turn a PR or code diff into docs, or add
@@ -80,25 +80,39 @@ guess across multiple plausible features.
 
 ## The red box (the accurate part)
 
-Chrome DevTools MCP drives clicks by `uid` from `take_snapshot`. `evaluate_script`
-accepts those same `uid`s in its `args` and passes them to your function as **live
-element handles**. Box the *same* element you click, and it is guaranteed to be
-the right one. Full mechanism and the exact snippet to paste:
-**read `references/overlay.md`.**
+This works through **either the Chrome DevTools MCP or the Playwright MCP**, and it
+works the *same way* on both: you snapshot the page, and the driver hands the exact
+element you snapshot back into your injected function as a **live element handle**
+(Chrome DevTools passes a `uid` in `evaluate_script`'s `args`; Playwright passes a
+`ref` as `browser_evaluate`'s `target`). You box that element by injecting a DOM
+overlay, so it is guaranteed to be the right one. Full mechanism, the exact snippet,
+and the Chrome↔Playwright tool-name mapping: **read `references/overlay.md`.**
 
-The short version, per step:
+**On Playwright, box by DOM injection — never from coordinates.** The reason
+Playwright red boxes "never land right" is placing the box from a bounding box
+(`browser_snapshot` `boxes`, a highlight helper) and painting at those numbers —
+which drift once the page scrolls. Injecting the overlay through `browser_evaluate`
+(just like `evaluate_script`) positions the box from the element's own live rect, so
+Playwright lands as accurately as Chrome DevTools. Also screenshot the page (no
+`target`) — an element-target shot clips out the overlay.
 
-1. `take_snapshot` → find the `uid` of the element this step clicks.
-2. `evaluate_script` with that `uid` as an arg: `scrollIntoView({block:'center'})`
-   the element, then inject a fixed-position red-border overlay sized to its
-   `getBoundingClientRect()`.
-3. `take_screenshot` (viewport, **not** `fullPage`) to the docs image folder.
-4. `evaluate_script` again to remove the overlay before the next step (so it
-   doesn't bleed into the next screenshot).
-5. Then `click` the same `uid` to advance the flow.
+The short version, per step (the same five moves on either driver — overlay.md maps
+each move to the exact tool names):
 
-Viewport screenshot + `scrollIntoView` + `position: fixed` + raw rect = dead-on.
-Never use `fullPage` with a fixed overlay — the box misregisters on long pages.
+1. **Snapshot** → find the element this step clicks.
+2. **Evaluate** against that element: `scrollIntoView({block:'center'})`, then inject
+   a fixed-position red-border overlay sized to its `getBoundingClientRect()`.
+3. **Screenshot** the viewport (**never** `fullPage` — a fixed overlay misregisters
+   on long pages) into the docs image folder.
+4. **Evaluate** again to remove the overlay before the next step (so it doesn't
+   bleed into the next screenshot).
+5. **Click** the same element to advance the flow.
+
+The box is a real DOM element the browser renders into the page, so it lands dead-on
+and scales with the screenshot — same result on either driver. This was checked on
+the Playwright path through the MCP's exact evaluate + screenshot code: **0px off**
+the target, even for a scrolled element on a long page, at device-pixel-ratio 1 and
+2. The one rule that must hold on both drivers: viewport screenshot, never `fullPage`.
 
 ## Output conventions (match the existing docs site)
 
@@ -131,40 +145,65 @@ matter regardless of stack:
 - Keep prose to the point and second-person ("you"), and follow your project's
   house style guide for everything else.
 
-## Running the live UI safely (read before driving Chrome)
+## Work in an isolated git worktree (before you touch any files)
 
-**This skill requires the Chrome DevTools MCP** — it's how you take snapshots,
-inject the red-box overlay, and capture screenshots. Before you start walking,
-confirm those tools are actually available (they're named
-`mcp__...chrome-devtools__*` — e.g. `take_snapshot`, `evaluate_script`,
-`take_screenshot`, `click`). If you don't see them, **stop and strongly recommend
-the user install/enable it** before continuing (the `chrome-devtools-mcp` server)
-rather than trying to fake screenshots or hand-draw boxes — the whole value here is
-accurate, real screenshots, and that only works through this MCP. Don't proceed
-without it.
+This skill writes into a docs repo — a new or edited `.md` page plus a folder of
+PNGs — and you may be running alongside other agents doing the very same thing. If
+two of you author or refresh docs in the **same checkout**, you clobber each other's
+files, branch, and image folders. The shared main checkout is very likely another
+agent's live workspace, so treat it as off-limits and give yourself a fresh one.
+
+Do the work in its **own git worktree**. If the **`superpowers:using-git-worktrees`**
+skill is available (check your skills list), use it — it sets the isolated workspace
+up for you. If it isn't installed, it's worth pointing the user at (it's the cleanest
+path), but it is **not required**: a plain
+`git worktree add ../<repo>-wt-<slug> <base-branch>` gives you the same isolation.
+
+This is a *filesystem* concern, and it's separate from the *browser* concern below.
+A worktree stops parallel file-writing collisions; it does nothing about the shared
+browser profile — there the rule is still **one driver at a time**.
+
+## Running the live UI safely (read before driving the browser)
+
+**This skill requires a browser-driving MCP — either Chrome DevTools MCP or
+Playwright MCP.** It's how you snapshot, inject the red-box overlay, and capture
+screenshots. Before you start walking, confirm one of them is actually available:
+
+- **Chrome DevTools MCP** — tools named `mcp__...chrome-devtools__*` (`take_snapshot`,
+  `evaluate_script`, `take_screenshot`, `click`).
+- **Playwright MCP** — tools named `mcp__...playwright__*` (`browser_snapshot`,
+  `browser_evaluate`, `browser_take_screenshot`, `browser_click`).
+
+If you see neither, **stop and strongly recommend the user install/enable one** (the
+`chrome-devtools-mcp` or Playwright MCP server) rather than faking screenshots or
+hand-drawing boxes — the whole value here is accurate, real screenshots, and that
+only works through one of these MCPs. Don't proceed without it.
 
 The browser profile may also be **shared** with other agents, and a dev stack can
 be resource-sensitive. Respect these:
 
 - **Confirm with the user before starting the app/dev stack and driving the UI.**
   Start it for the walk, then tear it down; don't spin it up speculatively.
-- **Don't kill or contend for the chrome-devtools-mcp browser.** Reuse the open
-  page; don't relaunch the profile.
-- **Don't auto-spawn a fleet** of agents that each drive Chrome — one driver at a
-  time against one shared profile.
+- **Don't kill or contend for the shared browser.** Reuse the open page; don't
+  relaunch the profile. If it's already in use by another agent (e.g. Playwright
+  reports "Browser is already in use"), wait or coordinate — don't force it.
+- **Don't auto-spawn a fleet** of agents that each drive the browser — one driver at
+  a time against one shared profile.
 - Get login credentials and the environment URL from the user; **never read `.env`
   or other secret files** to obtain them.
 
 ## Workflow checklist
 
-0. Confirm the **Chrome DevTools MCP** tools are available; if not, stop and
-   recommend the user enable the `chrome-devtools-mcp` server.
-1. Determine the flow from the PR/diff/feature; decide new-page vs refresh
+0. Confirm a **browser-driving MCP** (Chrome DevTools *or* Playwright) is available;
+   if not, stop and recommend the user enable one.
+1. **Set up an isolated git worktree** for the docs repo so you don't collide with
+   other agents' files (see "Work in an isolated git worktree").
+2. Determine the flow from the PR/diff/feature; decide new-page vs refresh
    (search the docs content directory).
-2. If refreshing, read the existing page for the canonical steps.
-3. Confirm with the user, then ensure the app + Chrome MCP are up and logged in.
-4. For each step: snapshot → find uid → highlight (overlay) → viewport screenshot
-   to the page's image folder → remove overlay → click to advance.
-5. Author/update the `.md` page with frontmatter, `## Step N` sections, and image
+3. If refreshing, read the existing page for the canonical steps.
+4. Confirm with the user, then ensure the app + your browser MCP are up and logged in.
+5. For each step: snapshot → find the element → highlight (overlay) → viewport
+   screenshot to the page's image folder → remove overlay → click to advance.
+6. Author/update the `.md` page with frontmatter, `## Step N` sections, and image
    refs matching the conventions above.
-6. Tell the user what was written and remind them to tear down the stack.
+7. Tell the user what was written and remind them to tear down the stack.

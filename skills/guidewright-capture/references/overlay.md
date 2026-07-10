@@ -4,9 +4,54 @@ Why this is accurate: the overlay is a real DOM element positioned from the
 target's own `getBoundingClientRect()`, rendered by the browser at the same
 device-pixel-ratio as the screenshot. There is no second coordinate system to
 map between (which is what makes "draw a rectangle onto the PNG afterward"
-approaches drift). Because Chrome DevTools MCP passes snapshot `uid`s to
-`evaluate_script` as live element handles, you box the *exact* element the step
-clicks.
+approaches drift). Both the Chrome DevTools MCP and the Playwright MCP pass the snapshot element into
+your `evaluate` call as a live handle, so you box the *exact* element the step
+clicks — the mechanism is the same on either driver.
+
+## Two drivers, one mechanism
+
+The snippets below are written with Chrome DevTools tool names; the identical flow
+runs on Playwright MCP by swapping the tool and how you pass the element handle:
+
+| Step | Chrome DevTools MCP | Playwright MCP |
+|------|---------------------|----------------|
+| Snapshot for the click target | `take_snapshot` → element `uid` | `browser_snapshot` → element `ref` |
+| Run the overlay/scrub function against that element | `evaluate_script`, pass the `uid` in `args: ["<uid>"]`; it arrives as the function's argument | `browser_evaluate`, pass the `ref` as `target`; it arrives as the `(element) => {…}` argument |
+| Viewport screenshot (overlay included) | `take_screenshot`, no `uid`, no `fullPage` | `browser_take_screenshot`, no `target`, **`type: "png"`, `scale: "css"`, `fullPage: false`** |
+| Advance the flow | `click` the `uid` | `browser_click` the `ref` |
+
+The overlay function itself (the `(el) => {…}` below) is byte-for-byte the same on
+both — it only ever sees a live DOM element. Playwright specifics to respect:
+
+- **Box by DOM injection, never by coordinates.** The failure mode that makes
+  Playwright red boxes "never land right" is placing the box from *coordinates* —
+  reading a bounding box (e.g. `browser_snapshot` with `boxes: true`, or a
+  highlight/annotate helper) and painting a rectangle at those numbers. Viewport
+  coordinates go stale the moment the page scrolls, so the box drifts off the target.
+  Injecting the overlay through `browser_evaluate` sidesteps coordinates entirely: the
+  box is a DOM element positioned from the element's *own* live rect, exactly as with
+  Chrome DevTools' `evaluate_script`. This is the whole reason the method is accurate.
+- **Screenshot the page, not the element.** Take the viewport shot with **no
+  `target`** — a `browser_take_screenshot` with a `target` clips to that element and
+  drops the sibling overlay div (you'd get the button and no box).
+- **`browser_take_screenshot` requires `type` and `scale`** (`type: "png"`,
+  `scale: "css"`) and must have **`fullPage: false`** — exactly like Chrome DevTools,
+  a fixed overlay misregisters on a full-page capture. The box is a real DOM element
+  rasterized *with* the page, so screenshot scale doesn't move it — `scale: "device"`
+  is equally dead-on (verified); `css` just gives a smaller, device-independent image.
+- **`browser_evaluate` takes a single `target`**, not a list (Chrome DevTools'
+  `args` can carry several `uid`s). To highlight more than one element in a shot,
+  make one `browser_evaluate` call per element (each appends its own box), or pass a
+  container `ref`/selector and box the region — see the multi-element gotcha below.
+
+This equivalence isn't assumed. The Playwright path was exercised through the MCP's
+exact code — `locator.evaluate((element) => …)` to inject, then
+`page.screenshot({ type, scale })` to capture (the same calls `browser_evaluate` and
+`browser_take_screenshot` make) — against a *scrolled* target on a long page with a
+sticky header. The red box landed **0px off** the element (not the header) at
+device-pixel-ratio 1 and 2 and at both `css` and `device` scale. A live end-to-end
+MCP round-trip is the last confirmation; the mechanism above is what makes it match
+Chrome DevTools.
 
 ## Per-step sequence
 
@@ -73,6 +118,9 @@ clicks.
 
 - **Highlighting multiple elements in one shot:** give each box a unique id
   (`__td_doc_highlight_1__`, etc.) and remove them all afterward, or clear by class.
+  On Chrome DevTools you can pass several `uid`s in one `evaluate_script` `args`; on
+  Playwright, `browser_evaluate` takes one `target`, so call it once per element (the
+  boxes accumulate) before the single screenshot.
 
 - **Element inside an iframe / shadow DOM:** the uid handle still works because
   the MCP resolves it; `getBoundingClientRect()` returns viewport-relative
@@ -84,6 +132,17 @@ clicks.
 ## Validate without your app's stack
 
 The whole mechanism is testable against any page (e.g. `example.com`): snapshot,
-grab a link's uid, inject the overlay, screenshot, confirm the red box hugs the
+grab a link's uid/ref, inject the overlay, screenshot, confirm the red box hugs the
 link. This needs zero app-specific infrastructure and is the cheap way to verify
-the overlay before doing a full live run-through.
+the overlay before doing a full live run-through — and the cheap way to confirm a
+new driver behaves the same.
+
+On **Chrome DevTools MCP**: `take_snapshot`, note the link's `uid`, `evaluate_script`
+the overlay function with that `uid`, `take_screenshot`, eyeball the box.
+
+On **Playwright MCP**: `browser_navigate` to the page, `browser_snapshot`, note the
+link's `ref`, `browser_evaluate` the same overlay function with that `ref` as
+`target`, `browser_take_screenshot` (`type: "png"`, `scale: "css"`, `fullPage: false`),
+eyeball the box. This is the cheap check to run against any new page or driver before
+a full walk — and the check that showed the Playwright path lands identically to
+Chrome DevTools.

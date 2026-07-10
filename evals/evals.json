@@ -1,6 +1,6 @@
 {
   "bundle": "guidewright",
-  "note": "Behavioral evals. The capture cases isolate the authoring discipline (Diátaxis type-fit) and are written so they run WITHOUT a live browser — the prompt supplies a described flow and asks for screenshot placeholders. The review case runs on a sample doc with planted issues. Full end-to-end capture (real screenshots) requires the Chrome DevTools MCP + a live app and is run on-demand, not here.",
+  "note": "Behavioral evals. The capture cases isolate the authoring discipline (Diátaxis type-fit) and are written so they run WITHOUT a live browser — the prompt supplies a described flow and asks for screenshot placeholders. The review case runs on a sample doc with planted issues. Full end-to-end capture (real screenshots) requires a browser MCP (Chrome DevTools or Playwright) + a live app and is run on-demand, not here.",
   "evals": [
     {
       "id": 0,

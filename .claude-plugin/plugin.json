@@ -2,8 +2,8 @@
   "$schema": "https://cdn.anthropic.com/schemas/claude-plugin.json",
   "name": "guidewright",
   "displayName": "Guidewright",
-  "version": "0.1.0",
-  "description": "Two skills for crafting and maintaining end-user product documentation: (1) guidewright-capture — drive a live web app with Chrome DevTools MCP, capture step-by-step screenshots with accurate red boxes around each click target, and author or refresh the how-to page; (2) guidewright-review — walk the documented path in the live product and return prioritized, expert UX feedback on clarity, intuitiveness, and accuracy.",
+  "version": "0.2.0",
+  "description": "Two skills for crafting and maintaining end-user product documentation: (1) guidewright-capture — drive a live web app with Chrome DevTools or Playwright MCP, capture step-by-step screenshots with accurate red boxes around each click target, and author or refresh the how-to page; (2) guidewright-review — walk the documented path in the live product and return prioritized, expert UX feedback on clarity, intuitiveness, and accuracy.",
   "author": "TurboDocx",
   "repository": "https://github.com/TurboDocx/guidewright",
   "license": "MIT",
@@ -21,6 +21,7 @@
     "technical-writing",
     "ux",
     "chrome-devtools",
+    "playwright",
     "docusaurus"
   ],
   "categories": ["documentation", "productivity", "testing"]
