@@ -24,7 +24,7 @@ This skill is product-agnostic: it documents whatever app you point it at, into
 whatever docs site you keep. It assumes a Docusaurus-style docs repo by default;
 adapt the paths and conventions to your own setup.
 
-## Three principles that override everything else
+## Four principles that override everything else
 
 1. **Document the path a real user actually takes.** Features usually have more
    than one way in (a toolbar button, a right-click menu, a keyboard shortcut, a
@@ -56,6 +56,16 @@ adapt the paths and conventions to your own setup.
    forcing steps and screenshots. (This is the same type-fit the companion
    `guidewright-review` skill checks for — getting it right while authoring means
    there's nothing for review to send back.)
+
+4. **Never show a real account, ID, or org name.** These screenshots ship in
+   published, customer-facing docs. A real login **email**, a raw **org/tenant
+   UUID**, or a throwaway/internal **org display name** sitting in an avatar menu,
+   a header, or a settings screen reads as unpolished and can leak internal or
+   personal information. So **scrub the DOM to neutral placeholders right before
+   every screenshot** — it is part of taking the shot, not optional cleanup. The
+   placeholders and patterns are configurable per product (this skill is
+   product-agnostic); see **"Scrub identifiers before every screenshot"** below and
+   `references/scrubbing.md`.
 
 ## What this skill decides for you
 
@@ -92,13 +102,40 @@ The short version, per step:
 2. `evaluate_script` with that `uid` as an arg: `scrollIntoView({block:'center'})`
    the element, then inject a fixed-position red-border overlay sized to its
    `getBoundingClientRect()`.
-3. `take_screenshot` (viewport, **not** `fullPage`) to the docs image folder.
-4. `evaluate_script` again to remove the overlay before the next step (so it
+3. `evaluate_script` to **scrub identifiers** — the *last* thing before the shot, so
+   a React re-render can't restore the real text (login email, org name, and
+   UUID/tenant ids → neutral placeholders). See `references/scrubbing.md`.
+4. `take_screenshot` (viewport, **not** `fullPage`) to the docs image folder.
+5. `evaluate_script` again to remove the overlay before the next step (so it
    doesn't bleed into the next screenshot).
-5. Then `click` the same `uid` to advance the flow.
+6. Then `click` the same `uid` to advance the flow.
 
 Viewport screenshot + `scrollIntoView` + `position: fixed` + raw rect = dead-on.
 Never use `fullPage` with a fixed overlay — the box misregisters on long pages.
+
+## Scrub identifiers before every screenshot
+
+Principle 4 in action. Published screenshots must never show a real login **email**,
+a raw **org/tenant UUID**, or a throwaway/internal **org display name**. Right before
+each `take_screenshot` (step 3 of the red-box loop, *after* the overlay is injected),
+run a small `evaluate_script` that rewrites those in the live DOM to neutral
+placeholders — e.g. email → `you@example.com`, org name → `ACME Corp`, any UUID →
+masked all-zeros. Also consider real person/customer names.
+
+- **Run it LAST, right before the shot.** A framework re-render (React, etc.) can
+  restore the original text, so scrubbing early and shooting late leaks anyway.
+- **It is display-only.** You are changing the pixels in this one screenshot, not
+  the app's data or which account/org you're actually operating in.
+- **Configure per product — never hardcode.** This skill is product-agnostic: get
+  the real values to replace (the logged-in email, the org name) from the user or
+  the running session, and keep the placeholders/patterns in one config block, not
+  scattered literals.
+- **Verify.** The scrub call reports how many nodes it changed; if a shot still
+  shows a real identifier, re-scrub and re-take before moving on.
+
+The exact, reusable snippet (text nodes + input/textarea values, email + org names +
+UUID mask) and how to parameterize it live in **`references/scrubbing.md`** — read it
+before your first capture.
 
 ## Output conventions (match the existing docs site)
 
@@ -163,8 +200,9 @@ be resource-sensitive. Respect these:
    (search the docs content directory).
 2. If refreshing, read the existing page for the canonical steps.
 3. Confirm with the user, then ensure the app + Chrome MCP are up and logged in.
-4. For each step: snapshot → find uid → highlight (overlay) → viewport screenshot
-   to the page's image folder → remove overlay → click to advance.
+4. For each step: snapshot → find uid → highlight (overlay) → **scrub identifiers
+   (last, right before the shot — see `references/scrubbing.md`)** → viewport
+   screenshot to the page's image folder → remove overlay → click to advance.
 5. Author/update the `.md` page with frontmatter, `## Step N` sections, and image
    refs matching the conventions above.
 6. Tell the user what was written and remind them to tear down the stack.

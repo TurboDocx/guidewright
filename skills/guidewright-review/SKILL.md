@@ -47,7 +47,13 @@ paste in.
    - a step is missing (the doc jumps; the user would get stuck),
    - there's a dead end, an error, or a precondition the doc never mentioned,
    - the doc's path is not the path a real user would actually take (a more
-     obvious route exists).
+     obvious route exists),
+   - a screenshot (or its alt text) or the page text shows a **leaked identifier**
+     — a real login email, a raw org/tenant **UUID**, or a throwaway/internal org
+     or customer **name** — that should have been scrubbed to a neutral placeholder
+     before publish. (`guidewright-capture` scrubs these before every shot; flag any
+     that got through. This one is checkable from the text/screenshots even in a
+     read-only review, so do it regardless of the live walk.)
    If the doc is conceptual (no UI flow), skip the walk and review against the
    lenses only.
 4. **Score against the lenses** in `references/lenses.md` (Diátaxis type-fit,
@@ -116,5 +122,10 @@ be resource-sensitive:
 1. Scope the page(s); confirm if ambiguous.
 2. Read; model the reader and their goal.
 3. Walk the documented path live (if it's a UI flow); log every drift and gap.
-4. Score against `references/lenses.md`.
-5. Write the prioritized report, most-impactful first, with paste-ready rewrites.
+4. Scan every screenshot (and its alt text) and the page text for **leaked
+   identifiers** — a real login email, a raw org/tenant UUID, or a
+   throwaway/internal org or customer name that should have been scrubbed to a
+   placeholder. Flag each (publish Blocker/Major). Checkable read-only, so always
+   do it.
+5. Score against `references/lenses.md`.
+6. Write the prioritized report, most-impactful first, with paste-ready rewrites.
