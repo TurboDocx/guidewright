@@ -98,11 +98,12 @@ Rank by reader impact, not by how easy the fix is.
 
 The live walk needs a browser-driving MCP — **either Chrome DevTools MCP** (tools
 named `mcp__...chrome-devtools__*`) **or Playwright MCP** (`mcp__...playwright__*`).
-Confirm one is available before walking; if neither is, strongly suggest the user
-enable one (`chrome-devtools-mcp` or the Playwright MCP server) — or fall back to a
-read-only review of the text/screenshots and **say clearly that you couldn't verify
-against the live UI** (the live walk is what makes this review catch drift, so flag
-what you couldn't check).
+Confirm one is available before walking. If both are available, let the person
+running the skill choose which driver (or honor one they've named); if only one is,
+use it. If neither is, strongly suggest the user enable one (`chrome-devtools-mcp` or
+the Playwright MCP server) — or fall back to a read-only review of the
+text/screenshots and **say clearly that you couldn't verify against the live UI**
+(the live walk is what makes this review catch drift, so flag what you couldn't check).
 
 The browser profile may also be **shared** with other agents, and a dev stack can
 be resource-sensitive:

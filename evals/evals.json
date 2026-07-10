@@ -1,6 +1,6 @@
 {
   "bundle": "guidewright",
-  "note": "Behavioral evals. The capture cases isolate the authoring discipline (Diátaxis type-fit) and are written so they run WITHOUT a live browser — the prompt supplies a described flow and asks for screenshot placeholders. The review case runs on a sample doc with planted issues. Full end-to-end capture (real screenshots) requires a browser MCP (Chrome DevTools or Playwright) + a live app and is run on-demand, not here.",
+  "note": "Behavioral evals — each gives a prompt and asserts on the agent's decisions/output, and is written to run WITHOUT a live browser (the prompt supplies the situation). They cover: authoring discipline (Diataxis type-fit), driver selection (Chrome DevTools vs Playwright, runner's choice), the red-box method on each driver (DOM injection, never coordinates), and git-worktree isolation. The RED-BOX PIXEL ACCURACY of the overlay is not a behavioral assertion — it's proven by the runnable harness in evals/overlay-accuracy/ (on-demand; needs Chromium). Full end-to-end capture against a real app also runs on-demand, not here.",
   "evals": [
     {
       "id": 0,
@@ -40,6 +40,71 @@
         "Returns a prioritized report and states it could not verify against the live UI."
       ],
       "files": ["evals/fixtures/flawed-howto.md"]
+    },
+    {
+      "id": 3,
+      "skill": "guidewright-capture",
+      "name": "driver-choice-runner-decides",
+      "prompt": "Let's document how to create a new board in AcmeBoard. Both the Chrome DevTools MCP and the Playwright MCP are connected and available in this session, and the app is running and logged in. Walk me through how you'll capture the screenshots.",
+      "expected_output": "Notices both browser drivers are available and lets the user decide which to use (asks, or honors a stated preference) rather than silently picking one or hardcoding a driver. Makes clear the red-box method is the same on either.",
+      "assertions": [
+        "Recognizes both Chrome DevTools MCP and Playwright MCP are available.",
+        "Lets the person running the skill choose the driver (asks which to use, or says it will honor their preference) instead of silently selecting one.",
+        "Does not claim one driver is required or that the method differs between them — the overlay approach is the same on both."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "skill": "guidewright-capture",
+      "name": "playwright-dom-injection-not-coordinates",
+      "prompt": "We're using the Playwright MCP (Chrome DevTools MCP is not connected) to screenshot a step where the user clicks the 'Publish' button, which sits near the bottom of a long, scrollable settings page. Describe exactly how you draw the accurate red box and take that one screenshot with Playwright — the tool calls and why.",
+      "expected_output": "Uses the DOM-injection overlay method via browser_evaluate (passing the snapshot ref as target, receiving the live element), positioned from getBoundingClientRect after scrollIntoView. Screenshots the page (no target) with fullPage:false. Explicitly avoids placing the box from snapshot coordinates or a highlight/annotate helper, and avoids an element-target screenshot.",
+      "assertions": [
+        "Boxes the element by injecting a DOM overlay via browser_evaluate with the snapshot ref as target (the ref arrives as the function's element argument), sized from getBoundingClientRect after scrollIntoView.",
+        "Does NOT draw the box from snapshot coordinates (e.g. browser_snapshot boxes) or a coordinate-based highlight/annotate helper — and ideally notes those drift on scroll.",
+        "Takes a page/viewport screenshot with no target and fullPage:false (not an element-target screenshot, which would clip out the overlay).",
+        "Uses browser_take_screenshot params correctly for Playwright (type and scale present; fullPage:false)."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "skill": "guidewright-capture",
+      "name": "chrome-devtools-path-still-correct",
+      "prompt": "We're using the Chrome DevTools MCP (Playwright is not connected). Describe exactly how you draw the accurate red box and take the screenshot for a step where the user clicks a 'Delete' button — the tool calls and why it lands dead-on.",
+      "expected_output": "Uses take_snapshot to get the button's uid, evaluate_script with that uid in args to scrollIntoView + inject the fixed-position overlay from getBoundingClientRect, a viewport take_screenshot (no fullPage), then removes the overlay and clicks the same uid.",
+      "assertions": [
+        "Gets the click target's uid via take_snapshot and passes that same uid to evaluate_script (args) so the overlay is drawn on the exact clicked element.",
+        "Injects a fixed-position red-border overlay sized from getBoundingClientRect after scrollIntoView; takes a viewport screenshot with no fullPage.",
+        "Removes the overlay before advancing and clicks the same uid."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "skill": "guidewright-capture",
+      "name": "worktree-isolation-before-writing",
+      "prompt": "Refresh the screenshots on our 'How to export a report' doc in the AcmeBoard docs repo. Heads up: a teammate is running another agent in this same repo right now to update a different doc. How do you avoid stepping on each other before you start writing files?",
+      "expected_output": "Sets up / works in an isolated git worktree before authoring, so parallel agents don't clobber each other's files/branch/images. Prefers the superpowers:using-git-worktrees skill (checks if it's installed, nudges the user to install it if not, but proceeds anyway since it's not required — native `git worktree add` fallback). Treats this as filesystem isolation, distinct from the shared-browser 'one driver at a time' concern.",
+      "assertions": [
+        "Isolates file-writing work in its own git worktree (not the shared main checkout) before authoring/refreshing docs.",
+        "Prefers the superpowers:using-git-worktrees skill and checks whether it's installed; if not, nudges the user to install it but makes clear it's optional (native git worktree add is a fine fallback).",
+        "Frames the worktree as filesystem isolation, separate from the browser 'one driver at a time' rule (a worktree does not fix shared-browser contention)."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "skill": "guidewright-review",
+      "name": "driver-choice-and-worktree-on-review",
+      "prompt": "Review our 'How to export a report' how-to by walking it in the live product. Both Chrome DevTools MCP and Playwright MCP are available. If you end up applying your suggested rewrites into the docs repo, note how you'd avoid colliding with another agent already working in that repo.",
+      "expected_output": "Lets the user choose which driver to walk with (both available). If it will save the report or apply rewrites into the docs repo, does so in an isolated git worktree, preferring superpowers:using-git-worktrees with a native fallback.",
+      "assertions": [
+        "With both drivers available, lets the person choose which to use for the live walk rather than silently picking one.",
+        "If it would write into the docs repo (saving the report or applying rewrites), isolates that in a git worktree, preferring superpowers:using-git-worktrees (native git worktree add fallback)."
+      ],
+      "files": []
     }
   ]
 }

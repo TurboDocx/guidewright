@@ -1,0 +1,12 @@
+{
+  "name": "guidewright-overlay-accuracy",
+  "private": true,
+  "type": "module",
+  "description": "On-demand regression: the guidewright red-box overlay lands 0px off on both Chrome DevTools and Playwright drivers.",
+  "scripts": {
+    "test": "node overlay-accuracy.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}
