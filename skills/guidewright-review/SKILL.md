@@ -2,7 +2,7 @@
 name: guidewright-review
 description: >-
   Review a documentation page or guide for user-experience quality by reading it,
-  walking the path it describes in the live product with Chrome DevTools MCP, and
+  walking the path it describes in the live product with Chrome DevTools or Playwright MCP, and
   returning prioritized, specific, expert feedback on how to make it clearer and
   more usable. Use whenever the user wants a docs review, a UX review of a guide,
   a "is this doc any good / how do I improve it" check, wants to find where docs
@@ -39,8 +39,9 @@ paste in.
    a PR, or pasted text). If the user is vague, confirm which page in one question.
 2. **Read the doc** and form a model of the reader: who are they, what do they
    already know, what are they trying to accomplish on this page?
-3. **Walk the documented path in the live UI** (Chrome DevTools MCP) when the doc
-   describes a UI flow. Follow it literally, step by step, as a first-timer would.
+3. **Walk the documented path in the live UI** (Chrome DevTools or Playwright MCP)
+   when the doc describes a UI flow. Follow it literally, step by step, as a
+   first-timer would.
    Note every place where:
    - a step's button/label/menu no longer matches the UI,
    - a screenshot is stale or shows a different screen,
@@ -93,21 +94,28 @@ If you did not walk the UI, say so and why.
 Don't pad the list. A short report of real blockers beats a long one of nitpicks.
 Rank by reader impact, not by how easy the fix is.
 
-## Running the live UI safely (read before driving Chrome)
+## Running the live UI safely (read before driving the browser)
 
-The live walk needs the **Chrome DevTools MCP** (tools named
-`mcp__...chrome-devtools__*`). Confirm those are available before walking; if they
-aren't, strongly suggest the user enable the `chrome-devtools-mcp` server — or fall
-back to a read-only review of the text/screenshots and **say clearly that you
-couldn't verify against the live UI** (the live walk is what makes this review
-catch drift, so flag what you couldn't check).
+The live walk needs a browser-driving MCP — **either Chrome DevTools MCP** (tools
+named `mcp__...chrome-devtools__*`) **or Playwright MCP** (`mcp__...playwright__*`).
+Confirm one is available before walking; if neither is, strongly suggest the user
+enable one (`chrome-devtools-mcp` or the Playwright MCP server) — or fall back to a
+read-only review of the text/screenshots and **say clearly that you couldn't verify
+against the live UI** (the live walk is what makes this review catch drift, so flag
+what you couldn't check).
 
 The browser profile may also be **shared** with other agents, and a dev stack can
 be resource-sensitive:
 
 - **Confirm with the user before starting the app/dev stack and driving the UI.**
-- **Reuse the open browser page**; don't kill or relaunch the profile.
+- **Reuse the open browser page**; don't kill or relaunch the profile. If it's
+  already in use by another agent, wait or coordinate — don't force it.
 - **One driver at a time** — don't fan out agents onto the same shared profile.
+- **If you save the report or apply rewrites into the docs repo**, do it in an
+  isolated **git worktree**, not the shared main checkout (another agent may be
+  writing there), so parallel runs don't clobber each other. The
+  **`superpowers:using-git-worktrees`** skill does this for you if it's installed;
+  if not, it's worth recommending but not required — `git worktree add` works too.
 - Get login credentials and the environment URL from the user; **never read `.env`
   or other secret files** to obtain them.
 
@@ -115,6 +123,9 @@ be resource-sensitive:
 
 1. Scope the page(s); confirm if ambiguous.
 2. Read; model the reader and their goal.
-3. Walk the documented path live (if it's a UI flow); log every drift and gap.
+3. Walk the documented path live with your browser MCP (Chrome DevTools or
+   Playwright) if it's a UI flow; log every drift and gap.
 4. Score against `references/lenses.md`.
 5. Write the prioritized report, most-impactful first, with paste-ready rewrites.
+   If you save it (or apply rewrites) into the docs repo, work in an isolated
+   worktree (see "Running the live UI safely").

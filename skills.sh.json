@@ -4,7 +4,7 @@
   "groupings": [
     {
       "title": "Capture — screenshot-driven docs",
-      "description": "Drive a live web app's UI with Chrome DevTools MCP, capture step-by-step screenshots with accurate red boxes on the exact element each step tells the user to click, and author or refresh the how-to / user guide. Docusaurus-friendly; turns a feature or PR into an annotated walkthrough.",
+      "description": "Drive a live web app's UI with Chrome DevTools or Playwright MCP, capture step-by-step screenshots with accurate red boxes on the exact element each step tells the user to click, and author or refresh the how-to / user guide. Docusaurus-friendly; turns a feature or PR into an annotated walkthrough.",
       "skills": ["guidewright-capture"]
     },
     {

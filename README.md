@@ -21,7 +21,7 @@
 
 Guidewright is a maker of guides. An [Agent Skills](https://agentskills.io) plugin with two skills that drive a **live** web app to produce and maintain user-facing documentation — not by reading your code, but by walking the product the way a user does:
 
-- **`/guidewright-capture`** — Drives your app's UI with Chrome DevTools MCP, captures a screenshot for each step with an **accurate red box around the exact element to click**, and authors or refreshes the how-to page.
+- **`/guidewright-capture`** — Drives your app's UI with Chrome DevTools or Playwright MCP, captures a screenshot for each step with an **accurate red box around the exact element to click**, and authors or refreshes the how-to page.
 - **`/guidewright-review`** — Reviews a documentation page by **walking the path it describes in the live product**, then returns prioritized, expert feedback on clarity, intuitiveness, and accuracy.
 
 Works with any tool that supports the Agent Skills standard: Claude Code, GitHub Copilot, Cursor, OpenCode, OpenAI Codex CLI, Gemini CLI, and others.
@@ -32,7 +32,7 @@ Works with any tool that supports the Agent Skills standard: Claude Code, GitHub
 
 | Skill | What it does |
 | :--- | :--- |
-| **`guidewright-capture`** | Drives the UI via Chrome DevTools MCP and screenshots each step with a red box rendered **into the live page** from the target element's own bounding rect — so it lands dead-on and scales with the screenshot, no painting rectangles onto PNGs. Authors/refreshes the how-to. Red-box mechanism: [`references/overlay.md`](skills/guidewright-capture/references/overlay.md). |
+| **`guidewright-capture`** | Drives the UI via Chrome DevTools or Playwright MCP and screenshots each step with a red box rendered **into the live page** from the target element's own bounding rect — so it lands dead-on and scales with the screenshot, no painting rectangles onto PNGs. Authors/refreshes the how-to. Red-box mechanism: [`references/overlay.md`](skills/guidewright-capture/references/overlay.md). |
 | **`guidewright-review`** | Walks the documented path in the live product and returns a prioritized review (Blocker / Major / Minor) with paste-ready fixes. The live walk catches stale screenshots, renamed buttons, missing steps, and dead ends a read-only review never sees. Rubric: [`references/lenses.md`](skills/guidewright-review/references/lenses.md). |
 
 They're a pair: `capture` makes the walkthrough, `review` holds it to a standard — a rubric distilled from Diátaxis, Every Page Is Page One, minimalist instruction, NN/g reading research, and the Google + Microsoft style guides. Both are **product-agnostic**: point them at any app and any docs site (Docusaurus assumed by default; adapt the paths to your setup).
@@ -40,7 +40,7 @@ They're a pair: `capture` makes the walkthrough, `review` holds it to a standard
 ## Requirements
 
 - An AI coding agent that supports [Agent Skills](https://agentskills.io) (Claude Code, etc.)
-- The **Chrome DevTools MCP** server — the skills drive the browser through it
+- A browser-driving MCP — **Chrome DevTools MCP** or **Playwright MCP**; the skills drive the browser through either one
 
 ## Install
 
