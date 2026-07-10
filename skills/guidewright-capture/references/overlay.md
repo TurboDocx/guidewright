@@ -44,14 +44,14 @@ both — it only ever sees a live DOM element. Playwright specifics to respect:
   make one `browser_evaluate` call per element (each appends its own box), or pass a
   container `ref`/selector and box the region — see the multi-element gotcha below.
 
-This equivalence isn't assumed. The Playwright path was exercised through the MCP's
-exact code — `locator.evaluate((element) => …)` to inject, then
-`page.screenshot({ type, scale })` to capture (the same calls `browser_evaluate` and
-`browser_take_screenshot` make) — against a *scrolled* target on a long page with a
-sticky header. The red box landed **0px off** the element (not the header) at
-device-pixel-ratio 1 and 2 and at both `css` and `device` scale. A live end-to-end
-MCP round-trip is the last confirmation; the mechanism above is what makes it match
-Chrome DevTools.
+This equivalence isn't assumed. It was **verified live end-to-end through the
+Playwright MCP** — `browser_navigate` → `browser_snapshot` (element `ref`) →
+`browser_evaluate` (the `ref` as `target`, injecting this overlay) →
+`browser_take_screenshot` (`type: "png"`, `scale: "css"`) — and the red box landed
+exactly on the target. It was also stress-checked through the MCP's underlying
+`locator.evaluate` + `page.screenshot` calls against a *scrolled* target on a long
+page with a sticky header: **0px off** the element (not the header) at
+device-pixel-ratio 1 and 2 and at both `css` and `device` scale.
 
 ## Per-step sequence
 
@@ -144,5 +144,5 @@ On **Playwright MCP**: `browser_navigate` to the page, `browser_snapshot`, note 
 link's `ref`, `browser_evaluate` the same overlay function with that `ref` as
 `target`, `browser_take_screenshot` (`type: "png"`, `scale: "css"`, `fullPage: false`),
 eyeball the box. This is the cheap check to run against any new page or driver before
-a full walk — and the check that showed the Playwright path lands identically to
-Chrome DevTools.
+a full walk — and the check (run live through the Playwright MCP) that showed the
+Playwright path lands identically to Chrome DevTools.

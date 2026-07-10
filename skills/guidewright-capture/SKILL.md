@@ -109,10 +109,10 @@ each move to the exact tool names):
 5. **Click** the same element to advance the flow.
 
 The box is a real DOM element the browser renders into the page, so it lands dead-on
-and scales with the screenshot — same result on either driver. This was checked on
-the Playwright path through the MCP's exact evaluate + screenshot code: **0px off**
-the target, even for a scrolled element on a long page, at device-pixel-ratio 1 and
-2. The one rule that must hold on both drivers: viewport screenshot, never `fullPage`.
+and scales with the screenshot — same result on either driver. This was verified live
+end-to-end through the Playwright MCP, and stress-checked **0px off** the target for a
+scrolled element on a long page at device-pixel-ratio 1 and 2. The one rule that must
+hold on both drivers: viewport screenshot, never `fullPage`.
 
 ## Output conventions (match the existing docs site)
 
