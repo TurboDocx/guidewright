@@ -174,6 +174,11 @@ screenshots. Before you start walking, confirm one of them is actually available
 - **Playwright MCP** — tools named `mcp__...playwright__*` (`browser_snapshot`,
   `browser_evaluate`, `browser_take_screenshot`, `browser_click`).
 
+**When both are available, let the person running the skill choose** — ask which
+driver they want, or honor one they've already named. They may have a working setup
+or a preference, and the red-box method below is identical either way, so it's their
+call, not yours to hardcode. If only one is available, just use it.
+
 If you see neither, **stop and strongly recommend the user install/enable one** (the
 `chrome-devtools-mcp` or Playwright MCP server) rather than faking screenshots or
 hand-drawing boxes — the whole value here is accurate, real screenshots, and that

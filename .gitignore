@@ -2,3 +2,7 @@ node_modules/
 .env
 .DS_Store
 *-workspace/
+
+# overlay-accuracy harness (generated)
+evals/overlay-accuracy/shot-*.png
+evals/overlay-accuracy/package-lock.json
