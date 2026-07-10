@@ -6,7 +6,7 @@ Guidance for working on the **Guidewright** skill bundle.
 
 Two Agent Skills for end-user product documentation, bundled for the skills.sh marketplace (modeled on `TurboDocx/quickstart`):
 
-- `skills/guidewright-capture/` — drives a live web app UI (Chrome DevTools MCP), screenshots each step with an accurate red click-target box, authors/refreshes the how-to page. The red-box mechanism is in `references/overlay.md`.
+- `skills/guidewright-capture/` — drives a live web app UI (Chrome DevTools or Playwright MCP), screenshots each step with an accurate red click-target box, authors/refreshes the how-to page. The red-box mechanism, and the Chrome↔Playwright tool mapping, is in `references/overlay.md`.
 - `skills/guidewright-review/` — reviews a doc by walking its path in the live product; rubric in `references/lenses.md`.
 
 ## Conventions
@@ -19,8 +19,8 @@ Two Agent Skills for end-user product documentation, bundled for the skills.sh m
 
 ## The red box (capture skill)
 
-Accuracy comes from `evaluate_script` receiving the same snapshot `uid` used to click as a live element handle, then injecting a fixed-position red-border overlay sized to its `getBoundingClientRect()`. Viewport screenshot (never `fullPage`) + `scrollIntoView` + raw rect = dead-on. Full snippet in `guidewright-capture/references/overlay.md`.
+Accuracy comes from the evaluate call (Chrome DevTools `evaluate_script` / Playwright `browser_evaluate`) receiving the same snapshot element (`uid` / `ref`) used to click as a live element handle, then injecting a fixed-position red-border overlay sized to its `getBoundingClientRect()`. Viewport screenshot (never `fullPage`) + `scrollIntoView` + raw rect = dead-on. Box by DOM injection, never from coordinates. Full snippet and driver mapping in `guidewright-capture/references/overlay.md`.
 
 ## Safety when driving the UI
 
-Reuse the open Chrome page; don't kill/relaunch the shared profile; one driver at a time. Get credentials from the user; never read `.env` or other secret files.
+Two isolation concerns. **Filesystem:** author docs in an isolated git worktree so parallel agents don't clobber each other's files. **Browser:** reuse the open page; don't kill/relaunch the shared profile; one driver at a time. Get credentials from the user; never read `.env` or other secret files.
